@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rutorrent
+  labels:
+    app: rutorrent
+spec:
+  serviceAccountName: default
+  containers:
+    - name: rutorrent
+      image: crazymax/rtorrent-rutorrent:latest
+      volumeMounts:
+        - name: vol-data
+          mountPath: /data
+        - name: vol-downloads
+          mountPath: /downloads
+        - name: vol-passwd
+          mountPath: /passwd
+      ports:
+        - containerPort: 6881
+          name: dht
+        - containerPort: 8000
+          name: xmlrpc
+        - containerPort: 8080
+          name: http
+        - containerPort: 9000
+          name: webdav
+        - containerPort: 50000
+          name: rt-inc-port
+  volumes:
+    - name: vol-data
+      hostPath:
+        path: /output/rt-share/data
+        type: DirectoryOrCreate
+    - name: vol-downloads
+      hostPath:
+        path: /output/rt-share/downloads
+        type: DirectoryOrCreate
+    - name: vol-passwd
+      hostPath:
+        path: /output/rt-share/passwd
+        type: DirectoryOrCreate

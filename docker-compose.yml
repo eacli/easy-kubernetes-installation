@@ -1,0 +1,70 @@
+# to run define K3S_TOKEN, K3S_VERSION is optional, eg:
+#   K3S_TOKEN=${RANDOM}${RANDOM}${RANDOM} docker-compose up
+services:
+  server:
+    container_name: server-k3s
+    image: "rancher/k3s:${K3S_VERSION:-latest}"
+    command: server 
+    tmpfs:
+    - /run
+    - /var/run
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 65535
+        hard: 65535
+    privileged: true
+    restart: always
+    environment:
+    - K3S_TOKEN=${K3S_TOKEN:?err} # this could be set here as fixed token
+    - K3S_KUBECONFIG_OUTPUT=/output/kubeconfig.yaml
+    - K3S_KUBECONFIG_MODE=666
+    volumes:
+    - k3s-server:/var/lib/rancher/k3s
+    # This is just so that we get the kubeconfig file out
+    - .:/output
+    ports:
+    - 6443:6443  # Kubernetes API Server
+    - 80:80      # Ingress controller port 80
+    - 443:443    # Ingress controller port 443
+    # Tutorial ports
+    - 9001:9000  # traefik dasboard
+    - 30040:30040 #grfana nodePort
+    - 30303:30303 # kong nodeport for k8s dashboard
+    # Rutorrent ports
+    - 6881:6881  #dht
+    - 8000:8000  #xmlrpc
+    - 8080:8080  #http
+    - 9000:9000  #WebDAV
+    - 50000:50000  #RT_INC_PORT
+    ## new network to connect alpine easily
+    networks:
+    - k3s
+  agent:
+    container_name: agent-k3s
+    image: "rancher/k3s:${K3S_VERSION:-latest}"
+    tmpfs:
+    - /run
+    - /var/run
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 65535
+        hard: 65535
+    privileged: true
+    restart: always
+    environment:
+    - K3S_URL=https://server:6443
+    - K3S_TOKEN=${K3S_TOKEN:?err}
+    volumes:
+    - k3s-agent:/var/lib/rancher/k3s
+    ## new network to connect alpine easily
+    networks:
+    - k3s
+volumes:
+  k3s-server: {}
+  k3s-agent: {}
+## new network to connect alpine easily
+networks:
+  k3s:
+    name: k3s

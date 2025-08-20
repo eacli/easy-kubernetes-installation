@@ -1,0 +1,87 @@
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    additionalArguments:
+      - "--api"
+      - "--api=true"
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
+    ports:
+      traefik:
+        expose:
+          default: true
+          internal: true
+#
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: traefik-dashboard
+  namespace: kube-system
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure, web
+#    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  rules:
+    - host: traefik.k3s.loc
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: traefik
+                port:
+                  number: 9000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: grafana
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure, web
+#    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  rules:
+    - host: grafana.k3s.loc
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: prometheus-grafana
+                port:
+                  number: 80
+#  tls:
+#    - secretName: mysecret
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: k8s-dashb 
+  namespace: kubernetes-dashboard
+  annotations:
+## entrypoint "web" is commented out cause dashboard is able to control cluster and is better to do it over https
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure #, web
+    traefik.ingress.kubernetes.io/service.serverscheme: https
+    traefik.ingress.kubernetes.io/router.tls: "false"
+spec:
+  rules:
+    - host: k8s-dashb.k3s.loc
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kubernetes-dashboard-kong-proxy
+                #name: kubernetes-dashboard-web
+                port:
+                  number: 80
+#  tls:
+#    - secretName: mysecret

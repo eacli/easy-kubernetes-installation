@@ -1,0 +1,11 @@
+#kong:
+#  proxy:
+#    type: NodePort
+    
+kong:
+  proxy:
+ #   ports:
+ #    - name: kong-proxy-tls
+ #      nodePort: 30303
+    http:
+      enabled: true   

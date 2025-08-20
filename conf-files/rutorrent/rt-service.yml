@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: rutorrent-service
+  labels:
+    app: rutorrent
+spec:
+  selector:
+    app: rutorrent
+  ports:
+    - port: 6881
+      name: dht
+      protocol: TCP
+      targetPort: 6881
+    - port: 8000
+      name: xmlrpc
+      protocol: TCP
+      targetPort: 8000
+    - port: 8080
+      name: http
+      protocol: TCP
+      targetPort: 8080
+    - port: 9000
+      name: webdav
+      protocol: TCP
+      targetPort: 9000
+    - port: 50000
+      name: rt-inc-port
+      protocol: TCP
+      targetPort: 50000

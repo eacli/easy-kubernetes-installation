@@ -1,0 +1,8 @@
+prometheus-node-exporter:
+  hostRootFsMount:
+    enabled: false
+grafana:
+  service:
+    type: NodePort
+    nodePort: 30040
+
